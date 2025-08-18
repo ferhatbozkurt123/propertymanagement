@@ -1,0 +1,69 @@
+@REMS.API_HostAddress = http://localhost:9000
+
+### Test User Login
+POST {{REMS.API_HostAddress}}/api/User/login
+Content-Type: application/json
+
+{
+  "email": "admin@rems.com",
+  "password": "Admin123!@#"
+}
+
+### Test User Registration
+POST {{REMS.API_HostAddress}}/api/User/register
+Content-Type: application/json
+
+{
+  "name": "Test User",
+  "email": "test@rems.com",
+  "password": "Test123!@#",
+  "confirmPassword": "Test123!@#"
+}
+
+### Get All Users (Admin only)
+GET {{REMS.API_HostAddress}}/api/User
+Authorization: Bearer {{auth_token}}
+
+### Test Property Creation
+POST {{REMS.API_HostAddress}}/api/Property
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "city": "Istanbul",
+  "district": "Kadikoy",
+  "neighborhood": "Fenerbahce",
+  "parcelNumber": "12345",
+  "lotNumber": "A1",
+  "address": "Test Address",
+  "propertyType": 0,
+  "coordinates": {
+    "type": "Polygon",
+    "coordinates": [[[29.0, 40.9], [29.1, 40.9], [29.1, 41.0], [29.0, 41.0], [29.0, 40.9]]]
+  }
+}
+
+### Get All Properties
+GET {{REMS.API_HostAddress}}/api/Property/all
+Authorization: Bearer {{auth_token}}
+
+### Get System Logs (Admin only)
+GET {{REMS.API_HostAddress}}/api/Log
+Authorization: Bearer {{auth_token}}
+
+### Test Geometry Analysis
+POST {{REMS.API_HostAddress}}/api/Geometry/intersection
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "operation": "intersection",
+  "polygonA": {
+    "type": "Polygon",
+    "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]]
+  },
+  "polygonB": {
+    "type": "Polygon",
+    "coordinates": [[[0.5, 0.5], [1.5, 0.5], [1.5, 1.5], [0.5, 1.5], [0.5, 0.5]]]
+  }
+}

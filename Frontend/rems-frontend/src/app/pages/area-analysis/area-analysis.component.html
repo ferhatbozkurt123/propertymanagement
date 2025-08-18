@@ -1,0 +1,162 @@
+<div class="container-fluid">
+  <!-- Header -->
+  <div class="row mb-3">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <h2>Area Analysis</h2>
+        <div class="btn-group" role="group">
+          <button 
+            type="button" 
+            class="btn btn-outline-primary" 
+            [class.active]="mode === 'manual'"
+            (click)="toggleMode()"
+          >
+            Manual Draw
+          </button>
+          <button 
+            type="button" 
+            class="btn btn-outline-primary" 
+            [class.active]="mode === 'auto'"
+            (click)="toggleMode()"
+          >
+            Auto-Select
+          </button>
+          <button type="button" class="btn btn-warning" (click)="clearResults()">
+            <i class="bi bi-arrow-clockwise"></i> Clear Results
+          </button>
+          <button type="button" class="btn btn-danger" (click)="clearAll()">
+            <i class="bi bi-trash"></i> Clear All
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Controls Panel -->
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">Spatial Operations</h5>
+        </div>
+        <div class="card-body">
+          <!-- Mode Information -->
+          <div class="alert alert-info" role="alert">
+            <strong>Current Mode:</strong> {{ mode === 'manual' ? 'Manual Draw' : 'Auto-Select' }}
+            <br>
+            <small *ngIf="mode === 'manual'">Click on the map to draw points</small>
+            <small *ngIf="mode === 'auto'">Using saved geometries from database</small>
+          </div>
+
+          <!-- Geometry Status -->
+          <div class="mb-3">
+            <h6>Geometry Status:</h6>
+            <div class="d-flex justify-content-between mb-2">
+              <span>Geometry A:</span>
+              <span [class]="getGeometryByName('A') ? 'text-success' : 'text-danger'">
+                {{ getGeometryByName('A') ? '✓ Available' : '✗ Missing' }}
+              </span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+              <span>Geometry B:</span>
+              <span [class]="getGeometryByName('B') ? 'text-success' : 'text-danger'">
+                {{ getGeometryByName('B') ? '✓ Available' : '✗ Missing' }}
+              </span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+              <span>Geometry C:</span>
+              <span [class]="getGeometryByName('C') ? 'text-success' : 'text-danger'">
+                {{ getGeometryByName('C') ? '✓ Available' : '✗ Missing' }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Intersection Operations -->
+          <div class="mb-3">
+            <h6>Intersection Operations:</h6>
+            <div class="d-grid gap-2">
+              <button 
+                type="button" 
+                class="btn btn-outline-info btn-sm" 
+                (click)="computeIntersectionFromNames('A', 'B')"
+                [disabled]="!getGeometryByName('A') || !getGeometryByName('B') || loading"
+              >
+                Compute A ∩ B
+              </button>
+              <button 
+                type="button" 
+                class="btn btn-outline-info btn-sm" 
+                (click)="computeIntersectionFromNames('B', 'A')"
+                [disabled]="!getGeometryByName('A') || !getGeometryByName('B') || loading"
+              >
+                Compute B ∩ A
+              </button>
+            </div>
+          </div>
+
+          <!-- Union Operations -->
+          <div class="mb-3">
+            <h6>Union Operations:</h6>
+            <div class="d-grid gap-2">
+              <button 
+                type="button" 
+                class="btn btn-outline-success btn-sm" 
+                (click)="computeUnionFromNames(['A', 'B'])"
+                [disabled]="!getGeometryByName('A') || !getGeometryByName('B') || loading"
+              >
+                Compute A ∪ B
+              </button>
+              <button 
+                type="button" 
+                class="btn btn-outline-success btn-sm" 
+                (click)="computeUnionFromNames(['A', 'B', 'C'])"
+                [disabled]="!hasRequiredGeometries || loading"
+              >
+                Compute A ∪ B ∪ C
+              </button>
+            </div>
+          </div>
+
+          <!-- Loading Indicator -->
+          <div *ngIf="loading" class="text-center">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2 text-muted">Processing spatial operation...</p>
+          </div>
+
+          <!-- Error Messages -->
+          <div *ngIf="mode === 'auto' && !hasRequiredGeometries" class="alert alert-warning" role="alert">
+            <strong>No saved geometries found.</strong> Please use Manual Draw mode to create geometries A, B, and C.
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Panel -->
+      <div class="card mt-3" *ngIf="analysisResults.length > 0">
+        <div class="card-header">
+          <h5 class="mb-0">Analysis Results</h5>
+        </div>
+        <div class="card-body">
+          <div *ngFor="let result of analysisResults" class="mb-3 p-3 border rounded">
+            <h6 class="text-primary">{{ result.operation }}</h6>
+            <p class="mb-1"><strong>Surface Area:</strong> {{ result.result.surfaceArea }} m²</p>
+            <p class="mb-0 text-muted small">{{ result.message }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Map -->
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">Spatial Analysis Map</h5>
+        </div>
+        <div class="card-body p-0">
+          <div #mapContainer class="map-container" style="height: 600px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

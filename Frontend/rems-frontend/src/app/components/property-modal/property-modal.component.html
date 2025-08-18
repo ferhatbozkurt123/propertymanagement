@@ -1,0 +1,203 @@
+<div class="modal-header">
+  <h4 class="modal-title">
+    <span *ngIf="isViewMode">View Property</span>
+    <span *ngIf="isEditMode">Edit Property</span>
+    <span *ngIf="!isViewMode && !isEditMode">Add New Property</span>
+  </h4>
+  <button type="button" class="btn-close" aria-label="Close" (click)="activeModal.dismiss()"></button>
+</div>
+
+<div class="modal-body">
+  <form [formGroup]="propertyForm" (ngSubmit)="onSubmit()">
+    <div class="row">
+      <!-- Form Fields -->
+      <div class="col-md-6">
+        <div class="mb-3">
+          <label for="city" class="form-label">City *</label>
+          <select 
+            class="form-select" 
+            id="city" 
+            formControlName="city"
+            [class.is-invalid]="f['city'].touched && f['city'].errors"
+          >
+            <option value="">Select City</option>
+            <option value="Ankara">Ankara</option>
+            <option value="Istanbul">Istanbul</option>
+            <option value="Izmir">Izmir</option>
+          </select>
+          <div *ngIf="f['city'].touched && f['city'].errors" class="invalid-feedback">
+            <div *ngIf="f['city'].errors['required']">City is required.</div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="district" class="form-label">District *</label>
+          <select 
+            class="form-select" 
+            id="district" 
+            formControlName="district"
+            [class.is-invalid]="f['district'].touched && f['district'].errors"
+          >
+            <option value="">Select District</option>
+            <option value="Çankaya">Çankaya</option>
+            <option value="Keçiören">Keçiören</option>
+            <option value="Mamak">Mamak</option>
+          </select>
+          <div *ngIf="f['district'].touched && f['district'].errors" class="invalid-feedback">
+            <div *ngIf="f['district'].errors['required']">District is required.</div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="neighborhood" class="form-label">Neighborhood *</label>
+          <select 
+            class="form-select" 
+            id="neighborhood" 
+            formControlName="neighborhood"
+            [class.is-invalid]="f['neighborhood'].touched && f['neighborhood'].errors"
+          >
+            <option value="">Select Neighborhood</option>
+            <option value="Mustafa Kemal">Mustafa Kemal</option>
+            <option value="Kızılay">Kızılay</option>
+            <option value="Ulus">Ulus</option>
+          </select>
+          <div *ngIf="f['neighborhood'].touched && f['neighborhood'].errors" class="invalid-feedback">
+            <div *ngIf="f['neighborhood'].errors['required']">Neighborhood is required.</div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="parcelNumber" class="form-label">Parcel Number *</label>
+          <input 
+            type="text" 
+            class="form-control" 
+            id="parcelNumber" 
+            formControlName="parcelNumber"
+            [class.is-invalid]="f['parcelNumber'].touched && f['parcelNumber'].errors"
+            placeholder="Enter parcel number"
+          />
+          <div *ngIf="f['parcelNumber'].touched && f['parcelNumber'].errors" class="invalid-feedback">
+            <div *ngIf="f['parcelNumber'].errors['required']">Parcel number is required.</div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="lotNumber" class="form-label">Lot Number *</label>
+          <input 
+            type="text" 
+            class="form-control" 
+            id="lotNumber" 
+            formControlName="lotNumber"
+            [class.is-invalid]="f['lotNumber'].touched && f['lotNumber'].errors"
+            placeholder="Enter lot number"
+          />
+          <div *ngIf="f['lotNumber'].touched && f['lotNumber'].errors" class="invalid-feedback">
+            <div *ngIf="f['lotNumber'].errors['required']">Lot number is required.</div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="address" class="form-label">Address *</label>
+          <input 
+            type="text" 
+            class="form-control" 
+            id="address" 
+            formControlName="address"
+            [class.is-invalid]="f['address'].touched && f['address'].errors"
+            placeholder="Enter address"
+          />
+          <div *ngIf="f['address'].touched && f['address'].errors" class="invalid-feedback">
+            <div *ngIf="f['address'].errors['required']">Address is required.</div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="propertyType" class="form-label">Property Type *</label>
+          <select 
+            class="form-select" 
+            id="propertyType" 
+            formControlName="propertyType"
+            [class.is-invalid]="f['propertyType'].touched && f['propertyType'].errors"
+          >
+            <option value="">Select Property Type</option>
+            <option value="Residential">Residential</option>
+            <option value="Commercial">Commercial</option>
+            <option value="Land">Land</option>
+          </select>
+          <div *ngIf="f['propertyType'].touched && f['propertyType'].errors" class="invalid-feedback">
+            <div *ngIf="f['propertyType'].errors['required']">Property type is required.</div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="coordinates" class="form-label">Coordinates *</label>
+          <textarea 
+            class="form-control" 
+            id="coordinates" 
+            formControlName="coordinates"
+            rows="3"
+            readonly
+            placeholder="Click on the map to select 4 points"
+          ></textarea>
+          <div class="form-text">
+            Click on the map to select exactly 4 points for the property boundary.
+            <span class="text-primary">Selected: {{ coordinatesCount }}/{{ maxCoordinates }}</span>
+          </div>
+        </div>
+
+        <!-- Coordinate Controls -->
+        <div class="mb-3" *ngIf="!isViewMode">
+          <div class="btn-group" role="group">
+            <button 
+              type="button" 
+              class="btn btn-outline-secondary btn-sm" 
+              (click)="clearCoordinates()"
+            >
+              Clear All
+            </button>
+            <button 
+              type="button" 
+              class="btn btn-outline-warning btn-sm" 
+              (click)="removeLastCoordinate()"
+              [disabled]="coordinatesCount === 0"
+            >
+              Remove Last
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Map -->
+      <div class="col-md-6">
+        <div class="mb-3">
+          <label class="form-label">Property Location Map</label>
+          <div #mapContainer class="map-container" style="height: 400px;"></div>
+          <div class="form-text">
+            <span *ngIf="!isViewMode">Click on the map to select property boundaries (4 points required)</span>
+            <span *ngIf="isViewMode">Property location display</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="modal-footer">
+  <button 
+    type="button" 
+    class="btn btn-secondary" 
+    (click)="activeModal.dismiss()"
+  >
+    Cancel
+  </button>
+  <button 
+    type="button" 
+    class="btn btn-primary" 
+    (click)="onSubmit()"
+    [disabled]="loading || !canSubmit"
+    *ngIf="!isViewMode"
+  >
+    <span *ngIf="loading" class="spinner-border spinner-border-sm me-2" role="status"></span>
+    {{ isEditMode ? 'Update' : 'Save' }}
+  </button>
+</div>

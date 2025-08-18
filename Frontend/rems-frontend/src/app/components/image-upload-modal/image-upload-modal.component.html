@@ -1,0 +1,59 @@
+<div class="modal-header">
+  <h4 class="modal-title">Upload Property Image</h4>
+  <button type="button" class="btn-close" aria-label="Close" (click)="activeModal.dismiss()"></button>
+</div>
+
+<div class="modal-body">
+  <div class="mb-3">
+    <label for="imageFile" class="form-label">Select Image</label>
+    <input 
+      type="file" 
+      class="form-control" 
+      id="imageFile" 
+      accept="image/*"
+      (change)="onFileSelected($event)"
+    />
+    <div class="form-text">
+      Supported formats: JPEG, PNG. Maximum size: 100MB
+    </div>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-danger" role="alert">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="previewUrl" class="mb-3">
+    <label class="form-label">Preview</label>
+    <div class="image-preview">
+      <img [src]="previewUrl" alt="Image preview" class="img-fluid rounded" />
+    </div>
+  </div>
+
+  <div *ngIf="selectedFile" class="mb-3">
+    <div class="d-flex justify-content-between align-items-center">
+      <span class="text-muted">{{ selectedFile.name }}</span>
+      <button 
+        type="button" 
+        class="btn btn-outline-secondary btn-sm" 
+        (click)="clearSelection()"
+      >
+        Clear
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="activeModal.dismiss()">
+    Cancel
+  </button>
+  <button 
+    type="button" 
+    class="btn btn-primary" 
+    (click)="uploadImage()"
+    [disabled]="!selectedFile || loading"
+  >
+    <span *ngIf="loading" class="spinner-border spinner-border-sm me-2" role="status"></span>
+    {{ loading ? 'Uploading...' : 'Upload' }}
+  </button>
+</div>
